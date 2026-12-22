@@ -1,0 +1,20 @@
+# Gradle / Android
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+.cxx/
+
+# Firebase（秘密情報を含むためコミットしない）
+google-services.json
+google-services.json.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# admin-site のローカル設定
+admin-site/config.local.js
+.kotlin/

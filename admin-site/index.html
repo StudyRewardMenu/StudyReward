@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyReward 保護者ポータル</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Firebase (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>StudyReward 保護者ポータル</h1>
+    <div id="userArea"></div>
+  </header>
+
+  <div id="loginView" class="login-view hidden">
+    <div class="login-card">
+      <h2>保護者ログイン</h2>
+      <p>お子様のスマホと同じ Google アカウントでログインしてください。</p>
+      <button id="googleLoginBtn" class="btn-primary">Googleでログイン</button>
+      <p id="loginError" class="error"></p>
+    </div>
+  </div>
+
+  <main id="appView" class="hidden">
+    <nav class="tabs">
+      <button class="tab active" data-tab="dashboard">ダッシュボード</button>
+      <button class="tab" data-tab="settings">使用時間設定</button>
+      <button class="tab" data-tab="announce">お知らせ</button>
+      <button class="tab" data-tab="history">学習履歴</button>
+    </nav>
+
+    <!-- ダッシュボード -->
+    <section id="tab-dashboard" class="tab-pane active">
+      <div class="cards">
+        <div class="stat-card"><span class="stat-label">総学習回数</span><span id="statAttempts" class="stat-value">-</span></div>
+        <div class="stat-card"><span class="stat-label">総正解数</span><span id="statCorrect" class="stat-value">-</span></div>
+        <div class="stat-card"><span class="stat-label">総獲得時間</span><span id="statEarned" class="stat-value">-</span></div>
+        <div class="stat-card"><span class="stat-label">全体正答率</span><span id="statAccuracy" class="stat-value">-</span></div>
+      </div>
+      <h3>教科別正答率</h3>
+      <div class="cards" id="subjectCards"></div>
+      <h3>直近の学習記録</h3>
+      <table id="recentTable">
+        <thead><tr><th>日時</th><th>学年</th><th>教科</th><th>結果</th><th>獲得</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- 設定 -->
+    <section id="tab-settings" class="tab-pane">
+      <div class="settings-form">
+        <label>1問正解あたりの獲得時間（分）
+          <input type="number" id="setReward" min="0" max="60">
+        </label>
+        <label>全問正解ボーナス（分）
+          <input type="number" id="setBonus" min="0" max="60">
+        </label>
+        <label>初期残り時間（分）
+          <input type="number" id="setInitial" min="0" max="1440">
+        </label>
+        <label>1日の使用上限（分・0=無制限）
+          <input type="number" id="setDailyLimit" min="0" max="1440">
+        </label>
+        <label class="check">
+          <input type="checkbox" id="setMonitor"> 制限モニターを有効にする
+        </label>
+        <button id="saveSettingsBtn" class="btn-primary">設定を保存</button>
+        <p id="settingsMsg" class="msg"></p>
+        <p class="note">保存するとお子様のスマホに数秒で反映されます。</p>
+      </div>
+    </section>
+
+    <!-- お知らせ -->
+    <section id="tab-announce" class="tab-pane">
+      <div class="settings-form">
+        <label>タイトル
+          <input type="text" id="annTitle" maxlength="50" placeholder="例：今週の目標">
+        </label>
+        <label>本文
+          <textarea id="annBody" rows="4" maxlength="500" placeholder="お子様のスマホに表示されます"></textarea>
+        </label>
+        <button id="sendAnnounceBtn" class="btn-primary">送信する</button>
+        <p id="announceMsg" class="msg"></p>
+      </div>
+      <h3>送信履歴</h3>
+      <ul id="announceHistory"></ul>
+    </section>
+
+    <!-- 履歴 -->
+    <section id="tab-history" class="tab-pane">
+      <h3>日別の学習回数</h3>
+      <canvas id="attemptsChart" height="120"></canvas>
+      <h3>教科別の獲得時間</h3>
+      <canvas id="earnedChart" height="120"></canvas>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
