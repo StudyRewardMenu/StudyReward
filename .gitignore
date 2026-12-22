@@ -18,3 +18,7 @@ Thumbs.db
 # admin-site のローカル設定
 admin-site/config.local.js
 .kotlin/
+
+# JVM crash logs
+hs_err_pid*.log
+replay_pid*.log
