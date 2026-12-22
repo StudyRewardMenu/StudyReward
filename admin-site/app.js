@@ -43,11 +43,13 @@ async function completePendingPairing() {
 
 async function findLinkedChild() {
   const snap = await db.collection("pairings")
-    .where("parentUid", "==", auth.currentUser.uid)
-    .orderBy("updatedAt", "desc")
-    .limit(1).get();
+    .where("parentUid", "==", auth.currentUser.uid).get();
   if (!snap.empty) {
-    childUid = snap.docs[0].data().childUid;
+    // updatedAt降順で最新の連携を採用
+    const docs = snap.docs
+      .map((d) => ({ data: d.data(), ts: d.data().updatedAt?.toMillis?.() ?? 0 }))
+      .sort((a, b) => b.ts - a.ts);
+    childUid = docs[0].data.childUid;
   }
 }
 
