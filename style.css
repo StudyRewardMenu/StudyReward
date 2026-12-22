@@ -1,0 +1,94 @@
+/* StudyReward 保護者ポータル */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  background: #FFF8E1;
+  color: #4E342E;
+}
+header {
+  background: linear-gradient(135deg, #7E57C2, #FF8A65);
+  color: #fff;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+header h1 { font-size: 20px; }
+#userArea { font-size: 14px; }
+#userArea button { margin-left: 8px; }
+
+.hidden { display: none !important; }
+
+.login-view { display: flex; justify-content: center; padding: 60px 16px; }
+.login-card {
+  background: #fff; border-radius: 16px; padding: 32px;
+  max-width: 380px; width: 100%; text-align: center;
+  box-shadow: 0 4px 16px rgba(0,0,0,.1);
+}
+.login-card h2 { margin-bottom: 12px; color: #7E57C2; }
+.login-card p { font-size: 14px; color: #8D6E63; margin-bottom: 20px; }
+
+.btn-primary {
+  background: #7E57C2; color: #fff; border: none; border-radius: 10px;
+  padding: 12px 24px; font-size: 15px; font-weight: bold; cursor: pointer;
+  width: 100%;
+}
+.btn-primary:hover { background: #6A44B8; }
+.btn-primary:disabled { background: #B0A0C8; cursor: default; }
+.btn-small { width: auto; padding: 6px 14px; font-size: 13px; }
+
+.error { color: #C62828; font-size: 13px; margin-top: 10px; }
+.msg { color: #43A047; font-size: 14px; margin-top: 8px; }
+.note { font-size: 12px; color: #8D6E63; margin-top: 12px; }
+
+main { max-width: 900px; margin: 0 auto; padding: 16px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.tab {
+  border: none; background: #fff; border-radius: 10px 10px 0 0;
+  padding: 10px 18px; font-size: 14px; font-weight: bold;
+  color: #8D6E63; cursor: pointer; border-bottom: 3px solid transparent;
+}
+.tab.active { color: #7E57C2; border-bottom-color: #7E57C2; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stat-card {
+  background: #fff; border-radius: 14px; padding: 18px;
+  display: flex; flex-direction: column; gap: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.stat-label { font-size: 13px; color: #8D6E63; }
+.stat-value { font-size: 26px; font-weight: bold; color: #FF8A65; }
+.subject-card { background: #fff; border-radius: 12px; padding: 14px; }
+.subject-card .name { font-weight: bold; margin-bottom: 6px; }
+.subject-card .acc { color: #26A69A; font-weight: bold; }
+.subject-card .detail { font-size: 12px; color: #8D6E63; }
+
+h3 { margin: 20px 0 10px; color: #5D4037; font-size: 16px; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: 14px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #F0E6D2; }
+th { background: #FFECB3; color: #5D4037; }
+tr:last-child td { border-bottom: none; }
+
+.settings-form {
+  background: #fff; border-radius: 14px; padding: 20px;
+  display: flex; flex-direction: column; gap: 14px; max-width: 480px;
+}
+.settings-form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: bold; }
+.settings-form label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: normal; }
+.settings-form input[type="number"], .settings-form input[type="text"], .settings-form textarea {
+  border: 1px solid #D7CCC8; border-radius: 8px; padding: 10px;
+  font-size: 15px; font-family: inherit;
+}
+.settings-form textarea { resize: vertical; }
+
+#announceHistory { list-style: none; }
+#announceHistory li {
+  background: #fff; border-radius: 10px; padding: 12px 16px; margin-bottom: 8px;
+  border-left: 4px solid #7E57C2; font-size: 14px;
+}
+#announceHistory .date { font-size: 12px; color: #8D6E63; }
+canvas { background: #fff; border-radius: 12px; padding: 12px; max-width: 100%; }
