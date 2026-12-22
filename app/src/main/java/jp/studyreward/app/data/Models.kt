@@ -27,6 +27,7 @@ data class QuestionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val gradeIndex: Int,
     val subjectIndex: Int,
+    val unit: String = "",
     val question: String,
     val choice1: String,
     val choice2: String,

@@ -55,21 +55,24 @@ fun AppNav() {
         composable("learn") {
             LearnScreen(
                 onBack = { nav.popBackStack() },
-                onStartQuiz = { g, s -> nav.navigate("quiz/${g.index}/${s.index}") }
+                onStartQuiz = { g, s, u -> nav.navigate("quiz/${g.index}/${s.index}/$u") }
             )
         }
         composable(
-            "quiz/{grade}/{subject}",
+            "quiz/{grade}/{subject}/{unitIndex}",
             arguments = listOf(
                 navArgument("grade") { type = NavType.IntType },
-                navArgument("subject") { type = NavType.IntType }
+                navArgument("subject") { type = NavType.IntType },
+                navArgument("unitIndex") { type = NavType.IntType; defaultValue = -1 }
             )
         ) { entry ->
             val grade = Grade.of(entry.arguments?.getInt("grade") ?: 0)
             val subject = Subject.of(entry.arguments?.getInt("subject") ?: 0)
+            val unitIndex = entry.arguments?.getInt("unitIndex") ?: -1
             QuizScreen(
                 grade = grade,
                 subject = subject,
+                unitIndex = unitIndex,
                 onExit = { nav.popBackStack("home", false) }
             )
         }

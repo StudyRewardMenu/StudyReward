@@ -49,11 +49,27 @@ import jp.studyreward.app.data.QuestionEntity
 import jp.studyreward.app.data.Subject
 import kotlinx.coroutines.delay
 
-// ============ 学年・教科選択 ============
+// ============ 学年・教科・単元選択 ============
 
 @Composable
-fun LearnScreen(onBack: () -> Unit, onStartQuiz: (Grade, Subject) -> Unit) {
+fun LearnScreen(
+    onBack: () -> Unit,
+    onStartQuiz: (Grade, Subject, Int) -> Unit, // unitIndex: -1=全単元
+    vm: LearnViewModel = viewModel(factory = LearnViewModel.factory(
+        androidx.compose.ui.platform.LocalContext.current.applicationContext as android.app.Application
+    ))
+) {
     var selectedGrade by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Grade?>(null) }
+    var selectedSubject by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Subject?>(null) }
+    var selectedUnit by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Int>(-1) }
+    val units by vm.units.collectAsState()
+
+    androidx.compose.runtime.LaunchedEffect(selectedGrade, selectedSubject) {
+        if (selectedGrade != null && selectedSubject != null) {
+            vm.loadUnits(selectedGrade!!, selectedSubject!!)
+            selectedUnit = -1
+        }
+    }
 
     Column(
         Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(20.dp)
@@ -68,7 +84,9 @@ fun LearnScreen(onBack: () -> Unit, onStartQuiz: (Grade, Subject) -> Unit) {
         Grade.entries.chunked(3).forEach { rowGrades ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 rowGrades.forEach { g ->
-                    GradeChip(g, selectedGrade == g, Modifier.weight(1f)) { selectedGrade = g }
+                    GradeChip(g, selectedGrade == g, Modifier.weight(1f)) {
+                        selectedGrade = g; selectedSubject = null; selectedUnit = -1
+                    }
                 }
                 repeat(3 - rowGrades.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -81,10 +99,12 @@ fun LearnScreen(onBack: () -> Unit, onStartQuiz: (Grade, Subject) -> Unit) {
         Subject.entries.forEachIndexed { i, s ->
             val enabled = selectedGrade != null
             Button(
-                onClick = { selectedGrade?.let { onStartQuiz(it, s) } },
+                onClick = { if (enabled) selectedSubject = s },
                 enabled = enabled,
                 modifier = Modifier.fillMaxWidth().height(52.dp).padding(vertical = 4.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = subjectColors[i]),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (selectedSubject == s) subjectColors[i] else subjectColors[i].copy(alpha = 0.55f)
+                ),
                 shape = RoundedCornerShape(14.dp)
             ) {
                 Text(s.label, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
@@ -93,6 +113,48 @@ fun LearnScreen(onBack: () -> Unit, onStartQuiz: (Grade, Subject) -> Unit) {
         if (selectedGrade == null) {
             Spacer(Modifier.height(8.dp))
             Text("先に学年を選んでね", color = Color(0xFF8D6E63), fontSize = 13.sp)
+        }
+        if (selectedSubject != null) {
+            Spacer(Modifier.height(16.dp))
+            Text("3. 単元を選択", fontWeight = FontWeight.Bold, color = PopPurple)
+            Spacer(Modifier.height(8.dp))
+            val unitOptions = listOf(-1 to "すべて（ランダム）") + units.mapIndexed { i, u -> i to u }
+            unitOptions.chunked(2).forEach { rowUnits ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    rowUnits.forEach { (idx, label) ->
+                        val selected = selectedUnit == idx
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (selected) PopTeal else Color.White)
+                                .border(2.dp, if (selected) PopTeal else Color(0xFFE0D7C3), RoundedCornerShape(12.dp))
+                                .clickable { selectedUnit = idx }
+                                .padding(vertical = 12.dp, horizontal = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                label, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                                color = if (selected) Color.White else Color(0xFF5D4037),
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                    repeat(2 - rowUnits.size) { Spacer(Modifier.weight(1f)) }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = {
+                    selectedGrade?.let { g -> selectedSubject?.let { s -> onStartQuiz(g, s, selectedUnit) } }
+                },
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = PopOrange),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text("クイズ開始！", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
         }
         Spacer(Modifier.height(40.dp))
     }
@@ -124,10 +186,11 @@ private fun GradeChip(g: Grade, selected: Boolean, modifier: Modifier, onClick: 
 fun QuizScreen(
     grade: Grade,
     subject: Subject,
+    unitIndex: Int = -1,
     onExit: () -> Unit,
     vm: QuizViewModel = viewModel(factory = QuizViewModel.factory(
         androidx.compose.ui.platform.LocalContext.current.applicationContext as android.app.Application,
-        grade, subject
+        grade, subject, unitIndex
     ))
 ) {
     val state by vm.state.collectAsState()
@@ -139,7 +202,8 @@ fun QuizScreen(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             IconButton(onClick = onExit) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "やめる") }
             Text(
-                "${grade.label} ${subject.label}",
+                "${grade.label} ${subject.label}" +
+                    if (state.unitName.isNotEmpty()) " ・${state.unitName}" else "",
                 fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PopPurple
             )
         }

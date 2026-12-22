@@ -27,7 +27,8 @@ data class QuizUiState(
     val finished: Boolean = false,
     val earnedSeconds: Int = 0,
     val grade: Grade? = null,
-    val subject: Subject? = null
+    val subject: Subject? = null,
+    val unitName: String = ""
 ) {
     val current: QuestionEntity? get() = questions.getOrNull(index)
     val isLast: Boolean get() = index >= questions.size - 1
@@ -37,7 +38,8 @@ data class QuizUiState(
 class QuizViewModel(
     app: Application,
     private val grade: Grade,
-    private val subject: Subject
+    private val subject: Subject,
+    private val unitIndex: Int = -1 // -1=全単元からランダム
 ) : AndroidViewModel(app) {
 
     private val settings = SettingsRepository(app)
@@ -54,10 +56,12 @@ class QuizViewModel(
             repo.ensureSeeded()
             rewardSeconds = settings.rewardSecondsFlow.first()
             perfectBonus = settings.perfectBonusFlow.first()
-            val questions = repo.questionsFor(grade, subject)
+            val units = repo.unitsFor(grade, subject)
+            val unit = if (unitIndex in units.indices) units[unitIndex] else ""
+            val questions = repo.questionsFor(grade, subject, unit)
             _state.value = QuizUiState(
                 loading = false, questions = questions,
-                grade = grade, subject = subject
+                grade = grade, subject = subject, unitName = unit
             )
         }
     }
@@ -95,11 +99,13 @@ class QuizViewModel(
     }
 
     companion object {
-        fun factory(app: Application, grade: Grade, subject: Subject): ViewModelProvider.Factory =
+        fun factory(
+            app: Application, grade: Grade, subject: Subject, unitIndex: Int = -1
+        ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                    QuizViewModel(app, grade, subject) as T
+                    QuizViewModel(app, grade, subject, unitIndex) as T
             }
     }
 }

@@ -18,8 +18,11 @@ class QuizRepository(
         }
     }
 
-    suspend fun questionsFor(grade: Grade, subject: Subject): List<QuestionEntity> =
-        db.questionDao().forCategory(grade.index, subject.index).shuffled()
+    suspend fun unitsFor(grade: Grade, subject: Subject): List<String> =
+        db.questionDao().unitsFor(grade.index, subject.index)
+
+    suspend fun questionsFor(grade: Grade, subject: Subject, unit: String = ""): List<QuestionEntity> =
+        db.questionDao().forCategory(grade.index, subject.index, unit).shuffled()
             .take(QuizPresets.QUESTIONS_PER_QUIZ)
 
     suspend fun recordAttempt(grade: Grade, subject: Subject, total: Int, correct: Int, earnedSeconds: Int) {

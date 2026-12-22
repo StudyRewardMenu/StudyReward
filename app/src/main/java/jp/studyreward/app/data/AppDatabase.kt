@@ -18,8 +18,11 @@ interface QuestionDao {
     @Query("SELECT COUNT(*) FROM questions")
     suspend fun count(): Int
 
-    @Query("SELECT * FROM questions WHERE gradeIndex = :grade AND subjectIndex = :subject")
-    suspend fun forCategory(grade: Int, subject: Int): List<QuestionEntity>
+    @Query("SELECT * FROM questions WHERE gradeIndex = :grade AND subjectIndex = :subject AND (:unit = '' OR unit = :unit)")
+    suspend fun forCategory(grade: Int, subject: Int, unit: String = ""): List<QuestionEntity>
+
+    @Query("SELECT DISTINCT unit FROM questions WHERE gradeIndex = :grade AND subjectIndex = :subject AND unit != '' ORDER BY unit")
+    suspend fun unitsFor(grade: Int, subject: Int): List<String>
 }
 
 @Dao
@@ -41,7 +44,7 @@ data class SubjectStatRow(
     val total: Int
 )
 
-@Database(entities = [QuestionEntity::class, AttemptEntity::class], version = 1, exportSchema = false)
+@Database(entities = [QuestionEntity::class, AttemptEntity::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun questionDao(): QuestionDao
     abstract fun attemptDao(): AttemptDao
