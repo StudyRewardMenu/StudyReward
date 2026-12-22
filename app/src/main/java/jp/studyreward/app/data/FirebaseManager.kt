@@ -15,6 +15,9 @@ import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -29,12 +32,25 @@ data class RemoteAnnouncement(
     val createdAt: Long
 )
 
+data class PairingInfo(
+    val id: String,
+    val secret: String,
+    val linked: Boolean
+) {
+    /** QRコードに埋め込むURL */
+    val qrPayload: String
+        get() = "https://studyrewardmenu.github.io/StudyReward/?pair=$id:$secret"
+}
+
 /**
- * Firebase連携：Googleログイン、Firestoreへの学習データ送信、
- * Web管理サイトからの設定・お知らせの受信。
- * google-services.json / Web Client ID が無い環境では全機能が無効になる。
+ * Firebase連携。
+ * - 子機: 匿名認証 + QRペアリング（保護者がWebサイトでGoogleログインして連携）
+ * - 学習データは users/{匿名uid}/ に保存され、連携後は保護者がWebから閲覧・設定変更可能
+ * - Web管理サイトからの設定・お知らせをFirestoreリスナーで受信
  */
 class FirebaseManager(private val context: Context) {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val auth: FirebaseAuth? =
         if (isFirebaseReady) FirebaseAuth.getInstance() else null
@@ -47,11 +63,16 @@ class FirebaseManager(private val context: Context) {
     private val _announcement = MutableStateFlow<RemoteAnnouncement?>(null)
     val announcement: StateFlow<RemoteAnnouncement?> = _announcement
 
+    private val _pairing = MutableStateFlow<PairingInfo?>(null)
+    val pairing: StateFlow<PairingInfo?> = _pairing
+
     private var settingsListener: ListenerRegistration? = null
     private var announcementListener: ListenerRegistration? = null
+    private var pairingListener: ListenerRegistration? = null
     private var settingsRepo: SettingsRepository? = null
 
-    val isConfigured: Boolean get() = isFirebaseReady && webClientId.isNotBlank()
+    /** google-services.json があればFirebase機能が有効 */
+    val isConfigured: Boolean get() = isFirebaseReady
 
     private val webClientId: String get() = BuildConfig.FIREBASE_WEB_CLIENT_ID
 
@@ -61,13 +82,68 @@ class FirebaseManager(private val context: Context) {
     val currentUser: FirebaseUser? get() = auth?.currentUser
 
     fun restoreSession() {
-        _userEmail.value = auth?.currentUser?.email
-        auth?.currentUser?.let { startObservers(it.uid) }
+        scope.launch {
+            ensureSignedIn()
+            auth?.currentUser?.let { user ->
+                _userEmail.value = user.email // 匿名ならnull
+                startObservers(user.uid)
+                setupPairing(user.uid)
+            }
+        }
     }
 
-    /** Googleアカウントでログイン。Activityコンテキストが必要。 */
+    /** 匿名認証でサインイン（QR連携用。Googleログインは不要） */
+    private suspend fun ensureSignedIn() {
+        val a = auth ?: return
+        if (a.currentUser == null) {
+            try { a.signInAnonymously().await() } catch (_: Exception) {}
+        }
+    }
+
+    // ---------- QRペアリング ----------
+
+    private suspend fun setupPairing(childUid: String) {
+        val repo = settingsRepo ?: return
+        val firestore = db ?: return
+        val (pairId, secret) = repo.getOrCreatePairing()
+        val alreadyLinked = repo.linkedParentUid() != null
+
+        // ペアリングドキュメントを作成/更新（pendingでなければlinked維持）
+        firestore.collection("pairings").document(pairId).set(
+            hashMapOf(
+                "childUid" to childUid,
+                "secret" to secret,
+                "status" to if (alreadyLinked) "linked" else "pending",
+                "updatedAt" to FieldValue.serverTimestamp()
+            ), com.google.firebase.firestore.SetOptions.merge()
+        ).await()
+
+        _pairing.value = PairingInfo(pairId, secret, alreadyLinked)
+
+        pairingListener?.remove()
+        pairingListener = firestore.collection("pairings").document(pairId)
+            .addSnapshotListener { snap, _ ->
+                val parentUid = snap?.getString("parentUid")
+                val status = snap?.getString("status")
+                if (!parentUid.isNullOrEmpty() && status == "linked") {
+                    scope.launch {
+                        // 子機側で親UIDを記録（親が子データを読めるようにするリンク）
+                        firestore.collection("users").document(childUid)
+                            .collection("meta").document("link")
+                            .set(hashMapOf("parentUid" to parentUid)).await()
+                        repo.setLinkedParentUid(parentUid)
+                        _pairing.value = PairingInfo(pairId, secret, true)
+                    }
+                }
+            }
+    }
+
+    // ---------- Googleログイン（端末上での任意連携） ----------
+
     suspend fun signInWithGoogle(activity: Activity): Result<String> {
-        if (!isConfigured) return Result.failure(IllegalStateException("Firebase未設定"))
+        if (!isConfigured || webClientId.isBlank()) {
+            return Result.failure(IllegalStateException("Firebase未設定"))
+        }
         return try {
             val credentialManager = CredentialManager.create(activity)
             val googleIdOption = GetGoogleIdOption.Builder()
@@ -118,7 +194,7 @@ class FirebaseManager(private val context: Context) {
             .collection("settings").document("main")
             .addSnapshotListener { snap, _ ->
                 val data = snap?.data ?: return@addSnapshotListener
-                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                scope.launch {
                     repo.applyRemoteSettings(
                         rewardSeconds = (data["rewardSeconds"] as? Number)?.toInt(),
                         perfectBonusSeconds = (data["perfectBonusSeconds"] as? Number)?.toInt(),
@@ -144,8 +220,7 @@ class FirebaseManager(private val context: Context) {
                     body = doc.getString("body") ?: "",
                     createdAt = createdAt
                 )
-                // 未読のお知らせのみ通知（DataStoreで最終既読IDを管理）
-                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                scope.launch {
                     if (repo.isNewAnnouncement(remote.id)) {
                         _announcement.value = remote
                     }

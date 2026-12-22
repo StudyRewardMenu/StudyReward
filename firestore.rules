@@ -1,9 +1,34 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 各ユーザーは自分のデータのみ読み書き可能
+
+    // users/{uid}/meta/link に保護者UIDが書かれていれば、
+    // その保護者は子機データを読み書きできる
+    function parentUid(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)/meta/link).data.parentUid;
+    }
+
+    // ===== QRペアリング =====
+    match /pairings/{pairId} {
+      allow read: if request.auth != null;
+      // 子機（匿名認証）がペアリングを作成
+      allow create: if request.auth != null
+        && request.resource.data.childUid == request.auth.uid
+        && request.resource.data.status == 'pending';
+      // 子機自身の更新、または保護者がシークレット一致で連携
+      allow update: if request.auth != null && (
+        request.auth.uid == resource.data.childUid
+        || (resource.data.status == 'pending'
+            && request.resource.data.parentUid == request.auth.uid
+            && request.resource.data.secret == resource.data.secret)
+      );
+    }
+
+    // ===== ユーザーデータ（本人 or 連携済み保護者） =====
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if request.auth != null && (
+        request.auth.uid == uid || request.auth.uid == parentUid(uid)
+      );
     }
   }
 }

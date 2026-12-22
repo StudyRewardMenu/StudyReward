@@ -31,6 +31,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -68,9 +69,9 @@ fun HomeScreen(
     val blockedCount by vm.blockedCount.collectAsState()
     val perms by vm.permissions.collectAsState()
     val userEmail by vm.userEmail.collectAsState()
+    val pairing by vm.pairing.collectAsState()
     val announcement by vm.announcement.collectAsState()
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val activity = context as? android.app.Activity
+    var showQr by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
 
     androidx.compose.runtime.LaunchedEffect(perms.allGranted) {
         if (perms.allGranted) vm.startMonitor()
@@ -128,10 +129,12 @@ fun HomeScreen(
         }
         Spacer(Modifier.height(20.dp))
 
-        // Google連携カード
+        // 保護者連携カード（QRコード方式）
         if (vm.firebaseConfigured) {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (pairing?.linked == true) Color(0xFFE8F5E9) else Color.White
+                ),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -141,29 +144,23 @@ fun HomeScreen(
                     Column(Modifier.weight(1f)) {
                         Text("保護者ポータル連携", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                         Text(
-                            userEmail ?: "未連携（成績・設定をWebで管理）",
+                            when {
+                                pairing == null -> "接続中…"
+                                pairing!!.linked -> "連携済み（Webで成績・設定を管理できます）"
+                                else -> "未連携：QRコードを保護者に読んでもらおう"
+                            },
                             fontSize = 12.sp,
                             color = Color(0xFF8D6E63)
                         )
                     }
-                    if (userEmail == null) {
+                    if (pairing != null && !pairing!!.linked) {
                         Button(
-                            onClick = {
-                                activity?.let { act ->
-                                    vm.signInWithGoogle(act) { result ->
-                                        result.onFailure {
-                                            android.widget.Toast.makeText(
-                                                context, it.message ?: "ログイン失敗", android.widget.Toast.LENGTH_LONG
-                                            ).show()
-                                        }
-                                    }
-                                }
-                            },
+                            onClick = { showQr = true },
                             colors = ButtonDefaults.buttonColors(containerColor = PopBlue),
                             shape = RoundedCornerShape(10.dp)
-                        ) { Text("連携", fontSize = 14.sp) }
-                    } else {
-                        TextButton(onClick = { vm.signOut() }) { Text("解除", fontSize = 13.sp) }
+                        ) { Text("QR表示", fontSize = 14.sp) }
+                    } else if (pairing?.linked == true) {
+                        Icon(Icons.Filled.Star, null, tint = Color(0xFF43A047), modifier = Modifier.size(28.dp))
                     }
                 }
             }
@@ -185,6 +182,14 @@ fun HomeScreen(
             fontSize = 14.sp, color = Color(0xFF8D6E63)
         )
         Spacer(Modifier.height(40.dp))
+    }
+
+    // QRコード連携ダイアログ
+    if (showQr && pairing != null) {
+        PairingQrDialog(
+            payload = pairing!!.qrPayload,
+            onDismiss = { showQr = false }
+        )
     }
 
     // Web管理サイトからのお知らせ

@@ -40,6 +40,11 @@ class SettingsRepository(private val context: Context) {
 
         // Firebase連携
         val LAST_ANNOUNCEMENT_ID = stringPreferencesKey("last_announcement_id")
+
+        // QRペアリング
+        val PAIR_ID = stringPreferencesKey("pair_id")
+        val PAIR_SECRET = stringPreferencesKey("pair_secret")
+        val LINKED_PARENT_UID = stringPreferencesKey("linked_parent_uid")
     }
 
     val remainingSeconds: Flow<Int> = context.dataStore.data.map {
@@ -188,6 +193,32 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun markAnnouncementRead(id: String) {
         context.dataStore.edit { it[Keys.LAST_ANNOUNCEMENT_ID] = id }
+    }
+
+    // ---- QRペアリング ----
+
+    /** ペアリングIDとシークレットを取得（無ければ生成して保存） */
+    suspend fun getOrCreatePairing(): Pair<String, String> {
+        val existing = context.dataStore.data.map {
+            it[Keys.PAIR_ID] to it[Keys.PAIR_SECRET]
+        }.first()
+        if (existing.first != null && existing.second != null) {
+            return existing.first!! to existing.second!!
+        }
+        val id = java.util.UUID.randomUUID().toString()
+        val secret = (1..8).map { "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".random() }.joinToString("")
+        context.dataStore.edit {
+            it[Keys.PAIR_ID] = id
+            it[Keys.PAIR_SECRET] = secret
+        }
+        return id to secret
+    }
+
+    suspend fun linkedParentUid(): String? =
+        context.dataStore.data.map { it[Keys.LINKED_PARENT_UID] }.first()
+
+    suspend fun setLinkedParentUid(uid: String) {
+        context.dataStore.edit { it[Keys.LINKED_PARENT_UID] = uid }
     }
 
     private fun hashPin(pin: String): String {

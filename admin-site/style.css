@@ -19,6 +19,14 @@ header h1 { font-size: 20px; }
 #userArea { font-size: 14px; }
 #userArea button { margin-left: 8px; }
 
+.link-status {
+  background: #fff; border-radius: 12px; padding: 14px 16px;
+  margin-bottom: 12px; font-size: 14px;
+}
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; margin-right: 6px; }
+.badge.ok { background: #C8E6C9; color: #2E7D32; }
+.badge.warn { background: #FFE0B2; color: #E65100; }
+
 .hidden { display: none !important; }
 
 .login-view { display: flex; justify-content: center; padding: 60px 16px; }

@@ -30,6 +30,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     val userEmail: StateFlow<String?> = firebase.userEmail
     val announcement: StateFlow<jp.studyreward.app.data.RemoteAnnouncement?> = firebase.announcement
+    val pairing: StateFlow<jp.studyreward.app.data.PairingInfo?> = firebase.pairing
     val firebaseConfigured: Boolean get() = firebase.isConfigured
 
     fun signInWithGoogle(activity: android.app.Activity, onResult: (Result<String>) -> Unit) {

@@ -1,5 +1,6 @@
 // StudyReward 保護者ポータル
 // 使い方: config.js に Firebase のウェブ設定を記入してから開く。
+// 連携: 子機アプリのQRコードをスマホカメラで読むと ?pair=<id>:<secret> 付きで開く。
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
@@ -10,6 +11,50 @@ const GRADES = ["小学1年","小学2年","小学3年","小学4年","小学5年"
 
 let attemptsChart = null;
 let earnedChart = null;
+let childUid = null; // 連携中の子機UID
+
+// ---------- QRペアリング ----------
+
+// URLの ?pair=<id>:<secret> を一時保存（ログイン後に処理）
+(function capturePairParam() {
+  const params = new URLSearchParams(location.search);
+  const pair = params.get("pair");
+  if (pair) sessionStorage.setItem("pendingPair", pair);
+})();
+
+async function completePendingPairing() {
+  const raw = sessionStorage.getItem("pendingPair");
+  if (!raw) return;
+  const [pairId, secret] = raw.split(":");
+  if (!pairId || !secret) { sessionStorage.removeItem("pendingPair"); return; }
+  try {
+    const ref = db.collection("pairings").doc(pairId);
+    const snap = await ref.get();
+    if (!snap.exists) throw new Error("ペアリング情報が見つかりません");
+    if (snap.data().secret !== secret) throw new Error("ペアリングコードが違います");
+    await ref.update({ parentUid: auth.currentUser.uid, status: "linked" });
+    sessionStorage.removeItem("pendingPair");
+    childUid = snap.data().childUid;
+    showMsg("端末との連携が完了しました！", "#43A047");
+  } catch (e) {
+    showMsg("連携に失敗: " + e.message, "#C62828");
+  }
+}
+
+async function findLinkedChild() {
+  const snap = await db.collection("pairings")
+    .where("parentUid", "==", auth.currentUser.uid)
+    .orderBy("updatedAt", "desc")
+    .limit(1).get();
+  if (!snap.empty) {
+    childUid = snap.docs[0].data().childUid;
+  }
+}
+
+function userCol() {
+  // 連携済み子機のデータを操作。未連携なら自分のuid（空データ）
+  return db.collection("users").doc(childUid || auth.currentUser.uid);
+}
 
 // ---------- 認証 ----------
 
@@ -24,7 +69,7 @@ document.getElementById("googleLoginBtn").addEventListener("click", async () => 
   }
 });
 
-auth.onAuthStateChanged((user) => {
+auth.onAuthStateChanged(async (user) => {
   document.getElementById("loginView").classList.toggle("hidden", !!user);
   document.getElementById("appView").classList.toggle("hidden", !user);
   if (user) {
@@ -32,11 +77,32 @@ auth.onAuthStateChanged((user) => {
       `<span>${escapeHtml(user.email)}</span>
        <button class="btn-small" id="logoutBtn">ログアウト</button>`;
     document.getElementById("logoutBtn").addEventListener("click", () => auth.signOut());
+
+    childUid = null;
+    await completePendingPairing();
+    if (!childUid) await findLinkedChild();
+    updateLinkStatus();
     loadDashboard();
     loadSettings();
     loadAnnouncements();
   }
 });
+
+function updateLinkStatus() {
+  const el = document.getElementById("linkStatus");
+  if (!el) return;
+  el.innerHTML = childUid
+    ? `<span class="badge ok">連携済み</span> 端末ID: ${escapeHtml(childUid.slice(0, 8))}…`
+    : `<span class="badge warn">未連携</span> お子様のスマホアプリに表示されるQRコードを、このページを開いたスマホのカメラで読み取ってください`;
+}
+
+function showMsg(text, color) {
+  const el = document.getElementById("globalMsg");
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = color || "#4E342E";
+  setTimeout(() => { el.textContent = ""; }, 5000);
+}
 
 // ---------- タブ ----------
 
@@ -51,10 +117,6 @@ document.querySelectorAll(".tab").forEach((btn) => {
 });
 
 // ---------- データ取得 ----------
-
-function userCol() {
-  return db.collection("users").doc(auth.currentUser.uid);
-}
 
 async function fetchAttempts() {
   const snap = await userCol().collection("attempts")
@@ -136,6 +198,7 @@ async function loadSettings() {
 document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
   const msg = document.getElementById("settingsMsg");
   msg.textContent = "";
+  if (!childUid) { msg.textContent = "先に端末と連携してください"; msg.style.color = "#C62828"; return; }
   try {
     await userCol().collection("settings").doc("main").set({
       rewardSeconds: parseInt(document.getElementById("setReward").value || "0") * 60,
@@ -159,6 +222,7 @@ document.getElementById("sendAnnounceBtn").addEventListener("click", async () =>
   const title = document.getElementById("annTitle").value.trim();
   const body = document.getElementById("annBody").value.trim();
   msg.textContent = "";
+  if (!childUid) { msg.textContent = "先に端末と連携してください"; msg.style.color = "#C62828"; return; }
   if (!title || !body) { msg.textContent = "タイトルと本文を入力してください"; msg.style.color = "#C62828"; return; }
   try {
     await userCol().collection("announcements").add({
