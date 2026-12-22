@@ -28,6 +28,8 @@ android {
 
     buildTypes {
         release {
+            // 配布用APKをdebug鍵で署名（既存のdebugインストールと同じ署名なので上書き更新できる）
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
