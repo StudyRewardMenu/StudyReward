@@ -33,8 +33,13 @@ async function completePendingPairing() {
     if (!snap.exists) throw new Error("ペアリング情報が見つかりません");
     if (snap.data().secret !== secret) throw new Error("ペアリングコードが違います");
     await ref.update({ parentUid: auth.currentUser.uid, status: "linked" });
+    // 子機データへのアクセス権を確立（子機アプリ未起動でも保護者が読めるようにする）
+    const childId = snap.data().childUid;
+    await db.collection("users").doc(childId)
+      .collection("meta").doc("link")
+      .set({ parentUid: auth.currentUser.uid, pairId: pairId });
     sessionStorage.removeItem("pendingPair");
-    childUid = snap.data().childUid;
+    childUid = childId;
     showMsg("端末との連携が完了しました！", "#43A047");
   } catch (e) {
     showMsg("連携に失敗: " + e.message, "#C62828");
@@ -47,9 +52,16 @@ async function findLinkedChild() {
   if (!snap.empty) {
     // updatedAt降順で最新の連携を採用
     const docs = snap.docs
-      .map((d) => ({ data: d.data(), ts: d.data().updatedAt?.toMillis?.() ?? 0 }))
+      .map((d) => ({ doc: d, ts: d.data().updatedAt?.toMillis?.() ?? 0 }))
       .sort((a, b) => b.ts - a.ts);
-    childUid = docs[0].data.childUid;
+    const latest = docs[0];
+    childUid = latest.doc.data().childUid;
+    // リンク情報が無ければ補完（子機アプリ未起動でも保護者が読めるようにする）
+    try {
+      await db.collection("users").doc(childUid)
+        .collection("meta").doc("link")
+        .set({ parentUid: auth.currentUser.uid, pairId: latest.doc.id });
+    } catch (_) { /* ルール未更新の場合は無視（子機側が後で書く） */ }
   }
 }
 
