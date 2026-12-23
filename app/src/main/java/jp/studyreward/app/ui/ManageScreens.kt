@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,14 +53,26 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import jp.studyreward.app.data.Grade
 import jp.studyreward.app.data.Subject
 import jp.studyreward.app.monitor.Permissions
+import kotlinx.coroutines.launch
 
 // ============ ステータス画面 ============
 
 @Composable
-fun StatsScreen(onBack: () -> Unit, vm: StatsViewModel = viewModel()) {
+fun StatsScreen(
+    onBack: () -> Unit,
+    onStartAiQuiz: (Grade, Subject) -> Unit = { _, _ -> },
+    vm: StatsViewModel = viewModel()
+) {
     val streak by vm.streak.collectAsState()
     val stats by vm.subjectStats.collectAsState()
     val earned by vm.earnedTotalSeconds.collectAsState()
+    val context = LocalContext.current
+    val aiAvailable = (context.applicationContext as? jp.studyreward.app.StudyRewardApp)
+        ?.aiManager?.isConfigured == true
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var aiMessage by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf<String?>(null)
+    }
 
     Column(
         Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(20.dp)
@@ -106,6 +119,44 @@ fun StatsScreen(onBack: () -> Unit, vm: StatsViewModel = viewModel()) {
                             "${stat.correct}/${stat.total}問正解（${stat.attempts}回）",
                             fontSize = 12.sp, color = Color(0xFF8D6E63)
                         )
+                    }
+                }
+            }
+        }
+
+        // ===== AI苦手克服モード =====
+        if (aiAvailable) {
+            Spacer(Modifier.height(20.dp))
+            Text("AIアシスト", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = PopPurple)
+            Spacer(Modifier.height(8.dp))
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(
+                        "正答率がいちばん低い教科を分析して、AIが復習問題を作ります",
+                        fontSize = 13.sp, color = Color(0xFF5D4037)
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                val cat = vm.weakestCategory()
+                                if (cat == null) {
+                                    aiMessage = "まだ学習記録がありません。先にクイズに挑戦してね"
+                                } else {
+                                    aiMessage = null
+                                    onStartAiQuiz(cat.first, cat.second)
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = PopPink),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Text("AIで復習クイズ！", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                    aiMessage?.let {
+                        Spacer(Modifier.height(8.dp))
+                        Text(it, fontSize = 13.sp, color = Color(0xFFC62828))
                     }
                 }
             }

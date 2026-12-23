@@ -20,6 +20,12 @@ internal fun englishPresets(): List<QuestionEntity> = listOf(
     QU(Grade.G1, Subject.ENGLISH, "身のまわりの単語", "「机」を英語で言うと？", "chair", "desk", "door", "window", 1),
     QU(Grade.G1, Subject.ENGLISH, "身のまわりの単語", "「手」を英語で言うと？", "foot", "head", "arm", "hand", 3),
     QU(Grade.G1, Subject.ENGLISH, "身のまわりの単語", "「青」を英語で言うと？", "red", "green", "blue", "black", 2),
+    // --- 家族の名前 ---
+    QU(Grade.G1, Subject.ENGLISH, "家族の名前", "「父」を英語で言うと？", "mother", "father", "sister", "uncle", 1, "「父」は「father」です。"),
+    QU(Grade.G1, Subject.ENGLISH, "家族の名前", "「姉」を英語で言うと？", "sister", "brother", "aunt", "grandmother", 0),
+    QU(Grade.G1, Subject.ENGLISH, "家族の名前", "「おじ」を英語で言うと？", "uncle", "cousin", "nephew", "grandfather", 0),
+    QU(Grade.G1, Subject.ENGLISH, "家族の名前", "「祖母」を英語で言うと？", "grandfather", "grandmother", "mother", "aunt", 1),
+    QU(Grade.G1, Subject.ENGLISH, "家族の名前", "「家族」を英語で言うと？", "school", "friend", "family", "teacher", 2),
     // ===== 小学2年 英語 =====
     // --- 家族・学校の単語 ---
     QU(Grade.G2, Subject.ENGLISH, "家族・学校の単語", "「母」を英語で言うと？", "father", "mother", "sister", "aunt", 1),
@@ -39,6 +45,12 @@ internal fun englishPresets(): List<QuestionEntity> = listOf(
     QU(Grade.G2, Subject.ENGLISH, "日常動作・簡単な文", "「それはペンです」の「それ」は？", "This", "That", "It", "I", 2),
     QU(Grade.G2, Subject.ENGLISH, "日常動作・簡単な文", "「私は〜が好きです」の「〜が好きです」は？", "like", "want", "have", "go", 0),
     QU(Grade.G2, Subject.ENGLISH, "日常動作・簡単な文", "「こんにちは」を英語で言うと？", "Hello", "Goodbye", "Good night", "Thank you", 0),
+    // --- 場所・位置のことば ---
+    QU(Grade.G2, Subject.ENGLISH, "場所・位置のことば", "「〜の中に」を英語で言うと？", "in", "on", "under", "to", 0, "「中に」は「in」を使います。"),
+    QU(Grade.G2, Subject.ENGLISH, "場所・位置のことば", "「〜のそばに」を英語で言うと？", "near", "far", "between", "behind", 0),
+    QU(Grade.G2, Subject.ENGLISH, "場所・位置のことば", "「The cat is under the desk.」の意味は？", "ねこは机の上にいる。", "ねこは机の下にいる。", "ねこは机の横にいる。", "ねこは机の中にいる。", 1),
+    QU(Grade.G2, Subject.ENGLISH, "場所・位置のことば", "「〜の前に」を英語で言うと？", "behind", "in front of", "between", "over", 1),
+    QU(Grade.G2, Subject.ENGLISH, "場所・位置のことば", "「公園」を英語で言うと？", "store", "park", "house", "station", 1),
     // ===== 小学3年 英語 =====
     // --- be動詞入門 ---
     QU(Grade.G3, Subject.ENGLISH, "be動詞入門", "「I」の後にくるbe動詞は？", "is", "am", "are", "be", 1),
@@ -58,6 +70,12 @@ internal fun englishPresets(): List<QuestionEntity> = listOf(
     QU(Grade.G3, Subject.ENGLISH, "季節・食べ物", "「魚」を英語で言うと？", "meat", "fish", "rice", "bread", 1),
     QU(Grade.G3, Subject.ENGLISH, "季節・食べ物", "「米・ごはん」を英語で言うと？", "bread", "rice", "soup", "milk", 1),
     QU(Grade.G3, Subject.ENGLISH, "季節・食べ物", "「秋」を英語で言うと？", "spring", "autumn", "winter", "summer", 1),
+    // --- 代名詞と所有 ---
+    QU(Grade.G3, Subject.ENGLISH, "代名詞と所有", "「彼ら」を英語で言うと？", "them", "they", "their", "theirs", 1, "「彼ら」は代名詞「they」です。"),
+    QU(Grade.G3, Subject.ENGLISH, "代名詞と所有", "「私の」を英語で言うと？", "my", "mine", "me", "I", 0),
+    QU(Grade.G3, Subject.ENGLISH, "代名詞と所有", "「彼女の友だち」を英語で言うと？", "her friend", "she friend", "hers friend", "she's friend", 0),
+    QU(Grade.G3, Subject.ENGLISH, "代名詞と所有", "「They are my brothers.」の意味は？", "彼らは私の兄弟だ。", "彼らは私の友だちだ。", "彼らは私の家族ではない。", "彼らは私の先生だ。", 0),
+    QU(Grade.G3, Subject.ENGLISH, "代名詞と所有", "「それら」を英語で言うと？", "it", "they", "them", "these", 3),
     // ===== 小学4年 英語 =====
     // --- 一般動詞 ---
     QU(Grade.G4, Subject.ENGLISH, "一般動詞", "「私は毎日走ります」を英語で言うと？", "I run every day.", "I runs every day.", "I running every day.", "I ran every day.", 0),
@@ -77,6 +95,12 @@ internal fun englishPresets(): List<QuestionEntity> = listOf(
     QU(Grade.G4, Subject.ENGLISH, "曜日・季節・日付", "「冬」を英語で言うと？", "spring", "summer", "autumn", "winter", 3),
     QU(Grade.G4, Subject.ENGLISH, "曜日・季節・日付", "「12月」を英語で言うと？", "November", "December", "October", "January", 1),
     QU(Grade.G4, Subject.ENGLISH, "曜日・季節・日付", "「今年」を英語で言うと？", "last year", "next year", "this year", "every year", 2),
+    // --- 現在進行形 ---
+    QU(Grade.G4, Subject.ENGLISH, "現在進行形", "「〜しています」を表す形は？", "be動詞 + ~ing", "have + 過去分詞", "will + 動詞", "did + 動詞", 0, "現在進行形はbe動詞に~ingをつけます。"),
+    QU(Grade.G4, Subject.ENGLISH, "現在進行形", "「I am playing soccer now.」の意味は？", "私は今サッカーをしている。", "私は昨日サッカーをした。", "私は明日サッカーをする。", "私はサッカーが好きだ。", 0),
+    QU(Grade.G4, Subject.ENGLISH, "現在進行形", "「She is reading a book.」の「is reading」は？", "過去形", "現在進行形", "未来形", "命令形", 1),
+    QU(Grade.G4, Subject.ENGLISH, "現在進行形", "「run」の~ing形は？", "runing", "running", "runned", "raning", 1),
+    QU(Grade.G4, Subject.ENGLISH, "現在進行形", "「They are watching TV.」の「they」の意味に合う日本語は？", "彼らはテレビを見ている。", "彼女はテレビを見ている。", "彼らはテレビを見た。", "彼らはテレビを見たい。", 0),
     // ===== 小学5年 英語 =====
     // --- 現在完了入門 ---
     QU(Grade.G5, Subject.ENGLISH, "現在完了入門", "「〜したことがある」を表す形は？", "have + 過去分詞", "will + 動詞", "be + 動詞ing", "did + 動詞", 0),
@@ -96,6 +120,12 @@ internal fun englishPresets(): List<QuestionEntity> = listOf(
     QU(Grade.G5, Subject.ENGLISH, "前置詞", "「時刻」を表す前置詞は？", "at", "on", "in", "to", 0),
     QU(Grade.G5, Subject.ENGLISH, "前置詞", "「月曜日に」を英語で言うと？", "on Monday", "at Monday", "in Monday", "to Monday", 0),
     QU(Grade.G5, Subject.ENGLISH, "前置詞", "「〜と〜の間に」を表す前置詞は？", "among", "between", "amongst", "inside", 1),
+    // --- 未来表現・助動詞 ---
+    QU(Grade.G5, Subject.ENGLISH, "未来表現・助動詞", "「will + 動詞の原形」は何を表す？", "過去", "未来", "現在", "命令", 1, "willは未来を表します。"),
+    QU(Grade.G5, Subject.ENGLISH, "未来表現・助動詞", "「〜するつもりだ」を表すのは？", "want", "going to", "must", "did", 1),
+    QU(Grade.G5, Subject.ENGLISH, "未来表現・助動詞", "「〜しなければならない」を表す助動詞は？", "must", "may", "can", "will", 0),
+    QU(Grade.G5, Subject.ENGLISH, "未来表現・助動詞", "「〜してもよい」を表す助動詞は？", "may", "must", "should", "will", 0),
+    QU(Grade.G5, Subject.ENGLISH, "未来表現・助動詞", "「I will visit Kyoto next week.」の意味は？", "私は先週京都を訪れた。", "私は来週京都を訪れる予定だ。", "私は毎週京都を訪れる。", "私は京都に行きたい。", 1),
     // ===== 小学6年 英語 =====
     // --- 受動態入門 ---
     QU(Grade.G6, Subject.ENGLISH, "受動態入門", "「This book is written by him.」の意味は？", "この本は彼が書いた。", "この本は彼によって書かれた。", "彼は本を読んだ。", "この本は彼に書かせる。", 1),
@@ -115,6 +145,12 @@ internal fun englishPresets(): List<QuestionEntity> = listOf(
     QU(Grade.G6, Subject.ENGLISH, "接続詞", "「〜なので」を表す接続詞は？", "because", "but", "or", "so", 0),
     QU(Grade.G6, Subject.ENGLISH, "接続詞", "「I was tired, so I went to bed.」の意味は？", "疲れたので寝た。", "疲れたが寝た。", "疲れたか寝た。", "疲れても寝なかった。", 0),
     QU(Grade.G6, Subject.ENGLISH, "接続詞", "「か」を表す接続詞は？", "and", "or", "but", "so", 1),
+    // --- 関係代名詞入門 ---
+    QU(Grade.G6, Subject.ENGLISH, "関係代名詞入門", "「who」はどんなときに使う？", "人を指すとき", "物を指すとき", "場所を指すとき", "時間を指すとき", 0),
+    QU(Grade.G6, Subject.ENGLISH, "関係代名詞入門", "「which」はどんなときに使う？", "人を指すとき", "物を指すとき", "理由を指すとき", "程度を指すとき", 1),
+    QU(Grade.G6, Subject.ENGLISH, "関係代名詞入門", "「The girl who is my sister」はどんな意味？", "私の姉である女の子", "私の姉のいる女の子", "女の子が私の姉だ", "私と姉の女の子", 0),
+    QU(Grade.G6, Subject.ENGLISH, "関係代名詞入門", "「the book which I read」の意味は？", "私が読んだ本", "本を読んだ人", "本を売る店", "読んでいる本", 0),
+    QU(Grade.G6, Subject.ENGLISH, "関係代名詞入門", "関係代名詞「that」はどんなときに使える？", "人と物の両方に使える", "人だけに使える", "物だけに使える", "場所だけに使える", 0),
     // ===== 中学1年 英語 =====
     // --- be動詞と一般動詞 ---
     QU(Grade.J1, Subject.ENGLISH, "be動詞と一般動詞", "「私は毎朝7時に起きます」を英語で？", "I get up at seven every morning.", "I gets up at seven.", "I getting up at seven.", "I am get up at seven.", 0),
@@ -134,6 +170,12 @@ internal fun englishPresets(): List<QuestionEntity> = listOf(
     QU(Grade.J1, Subject.ENGLISH, "助動詞", "「may」の意味は？", "〜してもよい", "〜しなければならない", "〜できる", "〜したい", 0),
     QU(Grade.J1, Subject.ENGLISH, "助動詞", "「You mustn't smoke here.」の意味は？", "ここでタバコを吸ってはいけない。", "ここでタバコを吸わなければならない。", "ここでタバコを吸ってもよい。", "ここでタバコを吸うことができる。", 0),
     QU(Grade.J1, Subject.ENGLISH, "助動詞", "助動詞の後にくる動詞の形は？", "-ing形", "過去形", "原形", "-s形", 2),
+    // --- 不定詞・動名詞 ---
+    QU(Grade.J1, Subject.ENGLISH, "不定詞・動名詞", "「to + 動詞の原形」は何と呼ばれる？", "不定詞", "動名詞", "過去分詞", "現在分詞", 0),
+    QU(Grade.J1, Subject.ENGLISH, "不定詞・動名詞", "「動詞 + ~ing」は何と呼ばれる？", "不定詞", "動名詞", "過去形", "命令形", 1),
+    QU(Grade.J1, Subject.ENGLISH, "不定詞・動名詞", "「I want to go home.」の意味は？", "私は家に帰りたい。", "私は家に帰った。", "私は家に帰っている。", "私は家に帰るつもりだった。", 0),
+    QU(Grade.J1, Subject.ENGLISH, "不定詞・動名詞", "「I like swimming.」の意味は？", "私は泳ぐのが好きだ。", "私は泳ぎたい。", "私は泳いだ。", "私は泳ぐつもりだ。", 0),
+    QU(Grade.J1, Subject.ENGLISH, "不定詞・動名詞", "「〜すること」を目的語にするとき、英語ではどうするのが一般的？", "to不定詞と動名詞の両方が使える", "不定詞だけ使える", "動名詞だけ使える", "過去形を使う", 0),
     // ===== 中学2年 英語 =====
     // --- 受動態 ---
     QU(Grade.J2, Subject.ENGLISH, "受動態", "「This room is cleaned every day.」の意味は？", "この部屋は毎日掃除する。", "この部屋は毎日掃除される。", "この部屋を毎日掃除した。", "この部屋は掃除しなければならない。", 1),
@@ -153,6 +195,12 @@ internal fun englishPresets(): List<QuestionEntity> = listOf(
     QU(Grade.J2, Subject.ENGLISH, "関係代名詞入門", "「The boy who is running is my friend.」の意味は？", "走っているその少年は私の友だちだ。", "走った少年は私の友だちだ。", "少年は友だちと走る。", "走っている友だちは少年だ。", 0),
     QU(Grade.J2, Subject.ENGLISH, "関係代名詞入門", "「the book which I bought」の意味は？", "私が買った本", "本を買った店", "本を読む人", "本を売る人", 0),
     QU(Grade.J2, Subject.ENGLISH, "関係代名詞入門", "関係代名詞が導く節を何という？", "関係節", "名詞節", "副詞節", "独立節", 0),
+    // --- 比較・仮定 ---
+    QU(Grade.J2, Subject.ENGLISH, "比較・仮定", "「as ~ as」はどんな意味を表す？", "〜より〜だ", "〜と同じくらい〜だ", "〜ほど〜ではない", "〜のために〜だ", 1),
+    QU(Grade.J2, Subject.ENGLISH, "比較・仮定", "「not as tall as you」の意味は？", "あなたと同じくらい背が高い。", "あなたほど背が高くない。", "あなたより背が高い。", "あなたの背が高い。", 1),
+    QU(Grade.J2, Subject.ENGLISH, "比較・仮定", "最上級「the ~est」の「the」はいつ必要？", "必ず必要", "前に名詞があるときは不要", "疑問文では不要", "否定文では不要", 0),
+    QU(Grade.J2, Subject.ENGLISH, "比較・仮定", "「~ the more, ~ the merrier.」の文の意味は？", "多いほど良い。", "多いと楽しい。", "少ないほど良い。", "多くても少なくても同じだ。", 0),
+    QU(Grade.J2, Subject.ENGLISH, "比較・仮定", "「I wish I were rich.」の意味は？", "私は金持ちだ。", "私は金持ちだった。", "もし金持ちなら。", "金持ちであればよいのに。", 3),
     // ===== 中学3年 英語 =====
     // --- 仮定法・発展文法 ---
     QU(Grade.J3, Subject.ENGLISH, "仮定法・発展文法", "「If I were you, I would study harder.」の意味は？", "私はあなたなので勉強します。", "もし私があなたならもっと勉強するのに。", "あなたが私なら勉強しました。", "勉強するつもりです。", 1),
@@ -171,5 +219,11 @@ internal fun englishPresets(): List<QuestionEntity> = listOf(
     QU(Grade.J3, Subject.ENGLISH, "英作文・表現", "「彼は来年日本を訪れる予定です」を英語で言うと？", "He will visit Japan next year.", "He visits Japan next year.", "He visited Japan next year.", "He is visit Japan next year.", 0),
     QU(Grade.J3, Subject.ENGLISH, "英作文・表現", "「〜すべきだ」を表す表現は？", "must", "should", "can", "may", 1),
     QU(Grade.J3, Subject.ENGLISH, "英作文・表現", "「Could you open the window?」の意味は？", "窓を開けてもいいですか。", "窓を開けてください。", "窓を開けたことがありますか。", "窓を開けられますか。", 3, "丁寧な依頼の表現です。"),
-    QU(Grade.J3, Subject.ENGLISH, "英作文・表現", "英作文で大切なのは？", "単語を暗記するだけ", "文法と語順を正しく使う", "長い単語を使う", "翻訳機に頼る", 1)
+    QU(Grade.J3, Subject.ENGLISH, "英作文・表現", "英作文で大切なのは？", "単語を暗記するだけ", "文法と語順を正しく使う", "長い単語を使う", "翻訳機に頼る", 1),
+    // --- 英語表現・話し言葉 ---
+    QU(Grade.J3, Subject.ENGLISH, "英語表現・話し言葉", "「すみません、もう一度言ってください」を英語で言うと？", "Sorry, could you say that again?", "Sorry, I say that again.", "Excuse me, what is that?", "Thank you, say again.", 0),
+    QU(Grade.J3, Subject.ENGLISH, "英語表現・話し言葉", "「That's a good idea.」の意味は？", "それは悪い考えだ。", "それはいい考えだ。", "それは難しい考えだ。", "それは古い考えだ。", 1),
+    QU(Grade.J3, Subject.ENGLISH, "英語表現・話し言葉", "「How about going to the movies?」の意味は？", "映画に行きませんか。", "映画を見たことがあるか。", "映画が好きですか。", "映画はどこですか。", 0),
+    QU(Grade.J3, Subject.ENGLISH, "英語表現・話し言葉", "「Let me help you.」の意味は？", "手伝わせてください。", "手伝ってくれますか。", "手伝ったことがあります。", "手伝わなければならない。", 0),
+    QU(Grade.J3, Subject.ENGLISH, "英語表現・話し言葉", "会話で相手に「〜はいかがですか」と提案するときの表現は？", "How about ~?", "What about it? only once", "May I ~?", "Must I ~?", 0)
 )

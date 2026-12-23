@@ -1,6 +1,7 @@
 package jp.studyreward.app
 
 import android.app.Application
+import jp.studyreward.app.data.AiManager
 import jp.studyreward.app.data.AppDatabase
 import jp.studyreward.app.data.FirebaseManager
 import jp.studyreward.app.data.QuizRepository
@@ -15,6 +16,8 @@ class StudyRewardApp : Application() {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     lateinit var firebaseManager: FirebaseManager
         private set
+    lateinit var aiManager: AiManager
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -24,6 +27,7 @@ class StudyRewardApp : Application() {
             it.attachSettingsRepository(settings)
             it.restoreSession()
         }
+        aiManager = AiManager(this)
         appScope.launch { repo.ensureSeeded() }
     }
 }

@@ -118,7 +118,10 @@ fun LearnScreen(
             Spacer(Modifier.height(16.dp))
             Text("3. 単元を選択", fontWeight = FontWeight.Bold, color = PopPurple)
             Spacer(Modifier.height(8.dp))
-            val unitOptions = listOf(-1 to "すべて（ランダム）") + units.mapIndexed { i, u -> i to u }
+            val unitOptions = listOf(
+                -1 to "すべて（ランダム）",
+                jp.studyreward.app.data.QuizPresets.AI_QUIZ_UNIT_INDEX to "AI生成"
+            ) + units.mapIndexed { i, u -> i to u }
             unitOptions.chunked(2).forEach { rowUnits ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     rowUnits.forEach { (idx, label) ->
@@ -194,6 +197,9 @@ fun QuizScreen(
     ))
 ) {
     val state by vm.state.collectAsState()
+    val hint by vm.hint.collectAsState()
+    val aiAvailable = (androidx.compose.ui.platform.LocalContext.current
+        .applicationContext as? jp.studyreward.app.StudyRewardApp)?.aiManager?.isConfigured == true
 
     Column(
         Modifier.fillMaxSize().background(Cream).padding(20.dp),
@@ -216,15 +222,54 @@ fun QuizScreen(
 
         when {
             state.loading -> CircularProgressIndicator(color = PopPurple)
+            state.error != null -> QuizError(state.error!!, onExit)
             state.finished -> ResultContent(state, onExit)
-            state.current != null -> QuizContent(state, vm)
+            state.current != null -> QuizContent(state, vm, hint, aiAvailable)
             else -> Text("問題がありません", color = Color.Red)
         }
+    }
+
+    if (hint != null && hint != "考え中…") {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { vm.dismissHint() },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { vm.dismissHint() }) {
+                    Text("とじる")
+                }
+            },
+            title = { Text("ヒント", fontWeight = FontWeight.Bold) },
+            text = { Text(hint ?: "") }
+        )
+    } else if (hint == "考え中…") {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { },
+            confirmButton = {},
+            title = { Text("ヒント") },
+            text = { Text("AIが考えています…") }
+        )
     }
 }
 
 @Composable
-private fun QuizContent(state: QuizUiState, vm: QuizViewModel) {
+private fun QuizError(message: String, onExit: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("エラー", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC62828))
+        Spacer(Modifier.height(12.dp))
+        Text(message, textAlign = TextAlign.Center, color = Color(0xFF5D4037))
+        Spacer(Modifier.height(24.dp))
+        Button(
+            onClick = onExit,
+            colors = ButtonDefaults.buttonColors(containerColor = PopPurple),
+            shape = RoundedCornerShape(14.dp)
+        ) { Text("もどる") }
+    }
+}
+
+@Composable
+private fun QuizContent(state: QuizUiState, vm: QuizViewModel, hint: String?, aiAvailable: Boolean) {
     val q = state.current!!
     Card(
         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -281,6 +326,20 @@ private fun QuizContent(state: QuizUiState, vm: QuizViewModel) {
                 Spacer(Modifier.size(12.dp))
                 Text(choice, fontSize = 17.sp)
             }
+        }
+    }
+
+    // AIヒントボタン（解答前のみ。答えは教えない設計）
+    if (!state.revealed && aiAvailable) {
+        Spacer(Modifier.height(8.dp))
+        Button(
+            onClick = { vm.requestHint() },
+            enabled = hint != "考え中…",
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = PopTeal.copy(alpha = 0.85f)),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Text("ヒントを見る", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
     }
 

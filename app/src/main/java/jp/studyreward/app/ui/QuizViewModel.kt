@@ -28,7 +28,8 @@ data class QuizUiState(
     val earnedSeconds: Int = 0,
     val grade: Grade? = null,
     val subject: Subject? = null,
-    val unitName: String = ""
+    val unitName: String = "",
+    val error: String? = null
 ) {
     val current: QuestionEntity? get() = questions.getOrNull(index)
     val isLast: Boolean get() = index >= questions.size - 1
@@ -51,11 +52,22 @@ class QuizViewModel(
     private var rewardSeconds = SettingsRepository.DEFAULT_REWARD_SECONDS
     private var perfectBonus = SettingsRepository.DEFAULT_PERFECT_BONUS
 
+    private val ai = (app as? jp.studyreward.app.StudyRewardApp)?.aiManager
+
+    private val _hint = MutableStateFlow<String?>(null)
+    val hint: StateFlow<String?> = _hint
+
     init {
         viewModelScope.launch {
             repo.ensureSeeded()
             rewardSeconds = settings.rewardSecondsFlow.first()
             perfectBonus = settings.perfectBonusFlow.first()
+
+            if (unitIndex == QuizPresets.AI_QUIZ_UNIT_INDEX) {
+                loadAiQuestions()
+                return@launch
+            }
+
             val units = repo.unitsFor(grade, subject)
             val unit = if (unitIndex in units.indices) units[unitIndex] else ""
             val questions = repo.questionsFor(grade, subject, unit)
@@ -65,6 +77,50 @@ class QuizViewModel(
             )
         }
     }
+
+    /** AI生成モード: 直近の正答率で難易度を自動調整 */
+    private suspend fun loadAiQuestions() {
+        val manager = ai
+        if (manager == null || !manager.isConfigured) {
+            _state.value = QuizUiState(
+                loading = false, grade = grade, subject = subject,
+                error = "AI機能が使えません。Firebase AI Logicの設定を確認してください"
+            )
+            return
+        }
+        val difficulty = run {
+            val attempts = repo.allAttempts().first()
+            val c = attempts.sumOf { it.correct }
+            val t = attempts.sumOf { it.total }
+            if (t > 0 && c.toFloat() / t < 0.6f) "やさしめ" else "ふつう"
+        }
+        manager.generateQuestions(grade, subject, QuizPresets.QUESTIONS_PER_QUIZ, difficulty)
+            .onSuccess { questions ->
+                _state.value = QuizUiState(
+                    loading = false, questions = questions,
+                    grade = grade, subject = subject, unitName = "AI生成"
+                )
+            }
+            .onFailure { e ->
+                _state.value = QuizUiState(
+                    loading = false, grade = grade, subject = subject,
+                    error = "AI問題の生成に失敗しました: ${e.message ?: "不明なエラー"}"
+                )
+            }
+    }
+
+    /** AIヒント（答えは教えない設計。解答前のみ呼ぶ） */
+    fun requestHint() {
+        val q = _state.value.current ?: return
+        if (_hint.value == "考え中…") return
+        viewModelScope.launch {
+            _hint.value = "考え中…"
+            _hint.value = ai?.generateHint(q.question, grade, subject)
+                ?.getOrNull() ?: "ヒントを取得できませんでした"
+        }
+    }
+
+    fun dismissHint() { _hint.value = null }
 
     fun select(choice: Int) {
         val s = _state.value

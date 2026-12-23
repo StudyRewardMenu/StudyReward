@@ -87,7 +87,12 @@ fun AppNav() {
             ParentSettingsScreen(onBack = { nav.popBackStack() })
         }
         composable("stats") {
-            StatsScreen(onBack = { nav.popBackStack() })
+            StatsScreen(
+                onBack = { nav.popBackStack() },
+                onStartAiQuiz = { g, s ->
+                    nav.navigate("quiz/${g.index}/${s.index}/${jp.studyreward.app.data.QuizPresets.AI_QUIZ_UNIT_INDEX}")
+                }
+            )
         }
         composable("apps") {
             AppsScreen(onBack = { nav.popBackStack() })
